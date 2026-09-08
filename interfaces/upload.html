@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upload Invoice | Invoq</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* =========================
+           Page
+        ========================== */
+
+        body {
+
+            margin: 0;
+
+            font-family: Arial, sans-serif;
+
+            background-color: #f8f4ee;
+
+            color: #040404;
+        }
+
+
+        /* =========================
+           Navigation
+        ========================== */
+
+        .navbar {
+
+            height: 65px;
+
+            background-color: #6A2B09;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 30px;
+
+            box-shadow:
+                0 2px 8px rgba(4, 4, 4, 0.12);
+        }
+
+
+        .navbar h1 {
+
+            margin: 0;
+
+            font-size: 22px;
+
+            letter-spacing: 1px;
+        }
+
+
+        .back-button {
+
+            color: white;
+
+            text-decoration: none;
+
+            background-color: #CE620B;
+
+            padding: 9px 18px;
+
+            border-radius: 5px;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+
+        .back-button:hover {
+
+            background-color: #F5A04A;
+        }
+
+
+        /* =========================
+           Main Content
+        ========================== */
+
+        .main-content {
+
+            max-width: 950px;
+
+            margin: auto;
+
+            padding: 40px 30px;
+        }
+
+
+        .page-title {
+
+            margin-bottom: 25px;
+        }
+
+
+        .page-title h2 {
+
+            margin: 0 0 7px 0;
+
+            color: #6A2B09;
+
+            font-size: 27px;
+        }
+
+
+        .page-title p {
+
+            margin: 0;
+
+            color: #6F7781;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           Upload Container
+        ========================== */
+
+        .upload-container {
+
+            background-color: white;
+
+            padding: 40px;
+
+            border-radius: 10px;
+
+            border-top: 5px solid #CE620B;
+
+            box-shadow:
+                0 4px 15px rgba(4, 4, 4, 0.10);
+
+            text-align: center;
+        }
+
+
+        /* =========================
+           Drop Zone
+        ========================== */
+
+        .drop-zone {
+
+            border: 2px dashed #6F7781;
+
+            border-radius: 8px;
+
+            padding: 45px 25px;
+
+            background-color: #f8f4ee;
+
+            transition: 0.2s ease;
+
+            cursor: pointer;
+        }
+
+
+        .drop-zone:hover {
+
+            border-color: #CE620B;
+
+            background-color: #fff4e8;
+        }
+
+
+        .drop-zone.drag-over {
+
+            border-color: #CE620B;
+
+            background-color: #fff0dc;
+        }
+
+
+        .pdf-icon {
+
+            font-size: 52px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .drop-zone h3 {
+
+            margin: 10px 0;
+
+            color: #040404;
+
+            font-size: 19px;
+        }
+
+
+        .drop-zone p {
+
+            color: #6F7781;
+
+            margin: 8px 0;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           Browse Button
+        ========================== */
+
+        .browse-button {
+
+            display: inline-block;
+
+            margin-top: 15px;
+
+            padding: 11px 22px;
+
+            background-color: #CE620B;
+
+            color: white;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            font-size: 14px;
+
+            transition: 0.2s;
+        }
+
+
+        .browse-button:hover {
+
+            background-color: #6A2B09;
+        }
+
+
+        /* =========================
+           Selected File
+        ========================== */
+
+        #fileName {
+
+            margin-top: 20px;
+
+            color: #6F7781;
+
+            font-weight: bold;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           Process Button
+        ========================== */
+
+        .upload-button {
+
+            margin-top: 20px;
+
+            padding: 12px 25px;
+
+            border: none;
+
+            border-radius: 5px;
+
+            background-color: #CE620B;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+
+        .upload-button:hover {
+
+            background-color: #6A2B09;
+        }
+
+
+        .upload-button:disabled {
+
+            background-color: #6F7781;
+
+            cursor: not-allowed;
+
+            opacity: 0.6;
+        }
+
+
+        /* =========================
+           Message
+        ========================== */
+
+        #message {
+
+            margin-top: 15px;
+
+            min-height: 20px;
+
+            color: #6A2B09;
+
+            font-weight: bold;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           Invoice Results
+        ========================== */
+
+        .invoice-results {
+
+            margin-top: 30px;
+
+            background-color: white;
+
+            padding: 30px;
+
+            border-radius: 10px;
+
+            border-top: 5px solid #6A2B09;
+
+            box-shadow:
+                0 4px 15px rgba(4, 4, 4, 0.10);
+
+            display: none;
+        }
+
+
+        .invoice-results h2 {
+
+            margin-top: 0;
+
+            margin-bottom: 20px;
+
+            color: #6A2B09;
+
+            font-size: 21px;
+        }
+
+
+        .invoice-details {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 18px;
+        }
+
+
+        .detail-box {
+
+            background-color: #f8f4ee;
+
+            padding: 16px;
+
+            border-radius: 6px;
+
+            border-left: 4px solid #CE620B;
+        }
+
+
+        .detail-box label {
+
+            display: block;
+
+            color: #6F7781;
+
+            font-size: 13px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .detail-box span {
+
+            font-weight: bold;
+
+            color: #040404;
+
+            word-break: break-word;
+        }
+
+
+        /* =========================
+           Responsive
+        ========================== */
+
+        @media (max-width: 600px) {
+
+            .invoice-details {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .main-content {
+
+                padding: 25px 15px;
+            }
+
+
+            .upload-container {
+
+                padding: 25px 18px;
+            }
+
+
+            .navbar {
+
+                padding: 0 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         Navigation
+    ========================== -->
+
+    <nav class="navbar">
+
+        <h1>Invoq</h1>
+
+        <a
+            href="/staff-dashboard"
+            class="back-button">
+
+            Dashboard
+
+        </a>
+
+    </nav>
+
+
+    <!-- =========================
+         Main Content
+    ========================== -->
+
+    <main class="main-content">
+
+
+        <div class="page-title">
+
+            <h2>
+                Upload Invoice
+            </h2>
+
+            <p>
+                Upload a PDF invoice for processing.
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             Upload Area
+        ========================== -->
+
+        <div class="upload-container">
+
+
+            <div
+                class="drop-zone"
+                id="dropZone">
+
+
+                <div class="pdf-icon">
+                    📄
+                </div>
+
+
+                <h3>
+                    Upload your invoice
+                </h3>
+
+
+                <p>
+                    Drag & drop your PDF here
+                </p>
+
+
+                <p>
+                    or
+                </p>
+
+
+                <label
+                    for="invoiceFile"
+                    class="browse-button">
+
+                    Browse Files
+
+                </label>
+
+
+                <input
+                    type="file"
+                    id="invoiceFile"
+                    accept=".pdf,application/pdf"
+                    hidden>
+
+
+                <p>
+                    PDF files only
+                </p>
+
+
+            </div>
+
+
+            <p id="fileName">
+                No file selected
+            </p>
+
+
+            <button
+                id="uploadButton"
+                class="upload-button"
+                disabled>
+
+                Process Invoice
+
+            </button>
+
+
+            <p id="message"></p>
+
+
+        </div>
+
+
+        <!-- =========================
+             Invoice Results
+        ========================== -->
+
+        <div
+            class="invoice-results"
+            id="invoiceResults">
+
+
+            <h2>
+                Extracted Invoice Details
+            </h2>
+
+
+            <div class="invoice-details">
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Invoice Number
+                    </label>
+
+                    <span id="invoiceNumber">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Invoice Date
+                    </label>
+
+                    <span id="invoiceDate">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Supplier
+                    </label>
+
+                    <span id="supplier">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Customer
+                    </label>
+
+                    <span id="customer">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Total Amount
+                    </label>
+
+                    <span id="totalAmount">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        File Name
+                    </label>
+
+                    <span id="resultFileName">
+                        Not detected
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <script>
+
+        const fileInput =
+            document.getElementById("invoiceFile");
+
+        const fileName =
+            document.getElementById("fileName");
+
+        const uploadButton =
+            document.getElementById("uploadButton");
+
+        const message =
+            document.getElementById("message");
+
+        const dropZone =
+            document.getElementById("dropZone");
+
+        const invoiceResults =
+            document.getElementById("invoiceResults");
+
+
+        /*
+         * Open file browser
+         */
+
+        dropZone.addEventListener("click", function() {
+
+            fileInput.click();
+
+        });
+
+
+        /*
+         * Normal file selection
+         */
+
+        fileInput.addEventListener("change", function() {
+
+            handleFile(fileInput.files[0]);
+
+        });
+
+
+        /*
+         * Drag over
+         */
+
+        dropZone.addEventListener("dragover", function(event) {
+
+            event.preventDefault();
+
+            dropZone.classList.add("drag-over");
+
+        });
+
+
+        /*
+         * Drag leaves
+         */
+
+        dropZone.addEventListener("dragleave", function() {
+
+            dropZone.classList.remove("drag-over");
+
+        });
+
+
+        /*
+         * File dropped
+         */
+
+        dropZone.addEventListener("drop", function(event) {
+
+            event.preventDefault();
+
+            dropZone.classList.remove("drag-over");
+
+            const file =
+                event.dataTransfer.files[0];
+
+            handleFile(file);
+
+        });
+
+
+        /*
+         * Handle file
+         */
+
+        function handleFile(file) {
+
+            if (!file) {
+
+                fileName.textContent =
+                    "No file selected";
+
+                uploadButton.disabled = true;
+
+                return;
+
+            }
+
+
+            if (file.type !== "application/pdf") {
+
+                fileName.textContent =
+                    "Please select a PDF file.";
+
+                uploadButton.disabled = true;
+
+                return;
+
+            }
+
+
+            fileName.textContent =
+                "Selected: " + file.name;
+
+            uploadButton.disabled = false;
+
+            message.textContent = "";
+
+        }
+
+
+        /*
+         * Process invoice
+         */
+
+        uploadButton.addEventListener("click", function() {
+
+            const file =
+                fileInput.files[0];
+
+
+            if (!file) {
+
+                message.textContent =
+                    "Please select a PDF invoice.";
+
+                return;
+
+            }
+
+
+            message.textContent =
+                "Processing invoice...";
+
+
+            uploadButton.disabled = true;
+
+
+            const formData =
+                new FormData();
+
+            formData.append(
+                "invoice",
+                file
+            );
+
+
+            fetch("/upload-invoice", {
+
+                method: "POST",
+
+                body: formData
+
+            })
+
+
+            .then(response =>
+                response.json()
+            )
+
+
+            .then(data => {
+
+
+                if (data.success) {
+
+                    message.textContent =
+                        data.message;
+
+
+                    document.getElementById(
+                        "invoiceNumber"
+                    ).textContent =
+                        data.invoice_number ||
+                        "Not detected";
+
+
+                    document.getElementById(
+                        "invoiceDate"
+                    ).textContent =
+                        data.invoice_date ||
+                        "Not detected";
+
+
+                    document.getElementById(
+                        "supplier"
+                    ).textContent =
+                        data.supplier ||
+                        "Not detected";
+
+
+                    document.getElementById(
+                        "customer"
+                    ).textContent =
+                        data.customer ||
+                        "Not detected";
+
+
+                    document.getElementById(
+                        "totalAmount"
+                    ).textContent =
+                        data.total_amount ||
+                        "Not detected";
+
+
+                    document.getElementById(
+                        "resultFileName"
+                    ).textContent =
+                        data.filename;
+
+
+                    invoiceResults.style.display =
+                        "block";
+
+
+                } else {
+
+                    message.textContent =
+                        data.message;
+
+                    uploadButton.disabled =
+                        false;
+
+                }
+
+            })
+
+
+            .catch(error => {
+
+                console.error(error);
+
+                message.textContent =
+                    "An error occurred while processing the invoice.";
+
+                uploadButton.disabled =
+                    false;
+
+            });
+
+        });
+
+    </script>
+
+
+</body>
+
+</html>

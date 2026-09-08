@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard | Invoq</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        /* =========================
+           Page
+        ========================== */
+
+        body {
+            margin: 0;
+
+            font-family: Arial, sans-serif;
+
+            background-color: #F8F4EE;
+
+            color: #040404;
+        }
+
+
+        /* =========================
+           Sidebar
+        ========================== */
+
+        .sidebar {
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            width: 240px;
+            height: 100vh;
+
+            background-color: #6A2B09;
+
+            color: #FFFFFF;
+
+            padding: 25px 18px;
+        }
+
+
+        .logo {
+
+            text-align: center;
+
+            font-size: 28px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 40px;
+        }
+
+
+        .nav-link {
+
+            display: block;
+
+            padding: 13px 15px;
+
+            margin-bottom: 8px;
+
+            border-radius: 5px;
+
+            color: #FFFFFF;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            transition: 0.2s;
+        }
+
+
+        .nav-link:hover {
+
+            background-color: #CE620B;
+        }
+
+
+        .nav-link.active {
+
+            background-color: #CE620B;
+
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           Main Content
+        ========================== */
+
+        .main-content {
+
+            margin-left: 240px;
+
+            min-height: 100vh;
+
+            padding: 30px;
+        }
+
+
+        /* =========================
+           Header
+        ========================== */
+
+        .header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 30px;
+        }
+
+
+        .header h1 {
+
+            margin: 0;
+
+            color: #6A2B09;
+
+            font-size: 28px;
+        }
+
+
+        .header p {
+
+            margin: 6px 0 0;
+
+            color: #6F7781;
+
+            font-size: 14px;
+        }
+
+
+        .user-info {
+
+            text-align: right;
+
+            font-size: 14px;
+        }
+
+
+        .user-role {
+
+            color: #6F7781;
+
+            margin-top: 4px;
+        }
+
+
+        /* =========================
+           Summary Cards
+        ========================== */
+
+        .summary-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+
+        .summary-card {
+
+            background-color: #FFFFFF;
+
+            padding: 22px;
+
+            border-radius: 8px;
+
+            border-left: 5px solid #CE620B;
+
+            box-shadow:
+                0 3px 10px
+                rgba(4, 4, 4, 0.08);
+        }
+
+
+        .summary-card h3 {
+
+            margin: 0;
+
+            color: #6F7781;
+
+            font-size: 14px;
+
+            font-weight: normal;
+        }
+
+
+        .summary-card .number {
+
+            margin-top: 10px;
+
+            font-size: 28px;
+
+            font-weight: bold;
+
+            color: #6A2B09;
+        }
+
+
+        /* =========================
+           Invoice Section
+        ========================== */
+
+        .section {
+
+            background-color: #FFFFFF;
+
+            border-radius: 8px;
+
+            padding: 25px;
+
+            box-shadow:
+                0 3px 10px
+                rgba(4, 4, 4, 0.08);
+
+            margin-bottom: 25px;
+        }
+
+
+        .section-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+
+        .section-header h2 {
+
+            margin: 0;
+
+            color: #6A2B09;
+
+            font-size: 20px;
+        }
+
+
+        /* =========================
+           Search
+        ========================== */
+
+        .search-box {
+
+            padding: 9px 12px;
+
+            border: 1px solid #6F7781;
+
+            border-radius: 5px;
+
+            outline: none;
+
+            width: 220px;
+        }
+
+
+        .search-box:focus {
+
+            border-color: #CE620B;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(252, 184, 97, 0.35);
+        }
+
+
+        /* =========================
+           Table
+        ========================== */
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+
+        th {
+
+            text-align: left;
+
+            padding: 13px;
+
+            background-color: #F8F4EE;
+
+            color: #6A2B09;
+
+            font-size: 13px;
+        }
+
+
+        td {
+
+            padding: 13px;
+
+            border-bottom:
+                1px solid #F0ECE6;
+
+            font-size: 13px;
+        }
+
+
+        tr:hover td {
+
+            background-color: #FAF7F2;
+        }
+
+
+        /* =========================
+           Status
+        ========================== */
+
+        .status {
+
+            display: inline-block;
+
+            padding: 5px 9px;
+
+            border-radius: 12px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+        }
+
+
+        .status-processing {
+
+            background-color: #FFF0DF;
+
+            color: #CE620B;
+        }
+
+
+        .status-completed {
+
+            background-color: #E8F5E9;
+
+            color: #2E7D32;
+        }
+
+
+        .status-pending {
+
+            background-color: #F5EAEA;
+
+            color: #6A2B09;
+        }
+
+
+        /* =========================
+           Action Button
+        ========================== */
+
+        .view-button {
+
+            border: none;
+
+            background-color: #CE620B;
+
+            color: #FFFFFF;
+
+            padding: 7px 11px;
+
+            border-radius: 4px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+
+        .view-button:hover {
+
+            background-color: #6A2B09;
+        }
+
+
+        /* =========================
+           Responsive Design
+        ========================== */
+
+        @media (max-width: 900px) {
+
+            .summary-grid {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+
+                position: static;
+
+                width: 100%;
+
+                height: auto;
+            }
+
+
+            .main-content {
+
+                margin-left: 0;
+            }
+
+
+            .header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 15px;
+            }
+
+
+            .user-info {
+
+                text-align: left;
+            }
+
+
+            .summary-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .section {
+
+                overflow-x: auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+<script>
+
+    /*
+      Load staff dashboard data
+     */
+
+    fetch("/staff-dashboard-data")
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            if (!data.success) {
+
+                console.error(data.message);
+
+                return;
+
+            }
+
+
+            /*
+              Update summary cards
+             */
+
+            const summaryNumbers =
+                document.querySelectorAll(
+                    ".summary-card .number"
+                );
+
+
+            summaryNumbers[0].textContent =
+                data.assigned;
+
+
+            summaryNumbers[1].textContent =
+                data.pending;
+
+
+            summaryNumbers[2].textContent =
+                data.completed;
+
+
+            /*
+              Get invoice table
+             */
+
+            const tableBody =
+                document.querySelector("tbody");
+
+
+            /*
+              Clear existing table
+             */
+
+            tableBody.innerHTML = "";
+
+
+            /*
+              Check if invoices exist
+             */
+
+            if (data.invoices.length === 0) {
+
+                tableBody.innerHTML = `
+                    <tr>
+                        <td
+                            colspan="6"
+                            style="text-align:center; color:#6F7781;"
+                        >
+                            No invoices assigned.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            /*
+              Display invoices
+             */
+
+            data.invoices.forEach(invoice => {
+
+                let statusClass =
+                    "status-pending";
+
+
+                if (
+                    invoice.processing_status
+                    === "Processing"
+                ) {
+
+                    statusClass =
+                        "status-processing";
+
+                }
+
+
+                const row =
+                    document.createElement("tr");
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${invoice.invoice_number || "Not detected"}
+                    </td>
+
+                    <td>
+                        ${invoice.supplier || "Not detected"}
+                    </td>
+
+                    <td>
+                        ${invoice.invoice_date || "Not detected"}
+                    </td>
+
+                    <td>
+                        ${invoice.total_amount}
+                    </td>
+
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${invoice.processing_status}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            class="view-button"
+                            onclick="viewInvoice('${invoice.invoice_id}')"
+                        >
+                            View
+                        </button>
+                    </td>
+
+                `;
+
+
+                tableBody.appendChild(row);
+
+            });
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Unable to load dashboard data:",
+                error
+            );
+
+        });
+
+
+    /*
+      View invoice
+     */
+
+    function viewInvoice(invoiceId) {
+
+        window.location.href = 
+         "/staff-invoice/" + invoiceId;
+
+
+    }
+
+</script>
+
+
+<body>
+
+
+    <!-- =========================
+         Sidebar
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Invoq
+        </div>
+
+
+        <a href="/staff-dashboard"
+           class="nav-link active">
+
+            Dashboard
+
+        </a>
+
+
+        <a href="/upload"
+           class="nav-link">
+
+            Upload Invoice
+
+        </a>
+
+
+        <a href="#invoices"
+           class="nav-link">
+
+            My Invoices
+
+        </a>
+
+
+        <a href="/"
+           class="nav-link">
+
+            Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- =========================
+         Main Content
+    ========================== -->
+
+    <main class="main-content">
+
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <div>
+
+                <h1>
+                    Staff Dashboard
+                </h1>
+
+                <p>
+                    View and process assigned invoices
+                </p>
+
+            </div>
+
+
+            <div class="user-info">
+
+                <strong>
+                    Staff
+                </strong>
+
+                <div class="user-role">
+                    Invoq Staff
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             Summary Cards
+        ========================== -->
+
+        <div class="summary-grid">
+
+
+            <div class="summary-card">
+
+                <h3>
+                    Assigned Invoices
+                </h3>
+
+                <div class="number">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>
+                    Pending Processing
+                </h3>
+
+                <div class="number">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>
+                    Completed
+                </h3>
+
+                <div class="number">
+                    0
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =========================
+             Assigned Invoices
+        ========================== -->
+
+        <section class="section"
+                 id="invoices">
+
+
+            <div class="section-header">
+
+                <h2>
+                    My Invoices
+                </h2>
+
+
+                <input
+                    type="text"
+                    id="invoiceSearch"
+                    class="search-box"
+                    placeholder="Search invoices..."
+                >
+
+            </div>
+
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Invoice No.
+                        </th>
+
+                        <th>
+                            Supplier
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Processing Status
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="6"
+                            style="text-align:center; color:#6F7781;">
+
+                            No invoices assigned.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+        </section>
+
+
+    </main>
+  <script>
+
+    /*
+     * Search invoices
+     */
+
+    const invoiceSearch =
+        document.getElementById("invoiceSearch");
+
+    invoiceSearch.addEventListener(
+        "input",
+        function() {
+
+            const searchValue =
+                invoiceSearch.value.toLowerCase();
+
+            const rows =
+                document.querySelectorAll(
+                    "tbody tr"
+                );
+
+            let visibleRows = 0;
+
+            rows.forEach(function(row) {
+
+                const rowText =
+                    row.textContent.toLowerCase();
+
+                if (rowText.includes(searchValue)) {
+
+                    row.style.display = "";
+                    visibleRows++;
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+            /*
+             * Show message when no invoices match
+             */
+
+            let noResultsRow =
+                document.getElementById(
+                    "noSearchResults"
+                );
+
+            if (visibleRows === 0 && searchValue !== "") {
+
+                if (!noResultsRow) {
+
+                    noResultsRow =
+                        document.createElement("tr");
+
+                    noResultsRow.id =
+                        "noSearchResults";
+
+                    noResultsRow.innerHTML = `
+                        <td colspan="6"
+                            style="text-align:center; color:#6F7781;">
+                            No invoices found
+                        </td>
+                    `;
+
+                    document.querySelector("tbody")
+                        .appendChild(noResultsRow);
+                }
+
+            } else {
+
+                if (noResultsRow) {
+
+                    noResultsRow.remove();
+
+                }
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

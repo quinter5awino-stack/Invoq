@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invoice Details | Invoq</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #F8F4EE;
+            color: #040404;
+        }
+
+        /* =========================
+           Navigation
+        ========================= */
+
+        .navbar {
+            height: 65px;
+
+            background-color: #6A2B09;
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 25px;
+        }
+
+        .navbar h1 {
+            margin: 0;
+
+            font-size: 20px;
+
+            letter-spacing: 1px;
+        }
+
+        .back-button {
+            text-decoration: none;
+
+            color: white;
+
+            background-color: #CE620B;
+
+            padding: 9px 16px;
+
+            border-radius: 5px;
+
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background-color: #6A2B09;
+        }
+
+        /* =========================
+           Main Content
+        ========================= */
+
+        .main-content {
+            max-width: 1000px;
+
+            margin: auto;
+
+            padding: 35px 25px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            margin: 0 0 6px 0;
+
+            color: #6A2B09;
+
+            font-size: 26px;
+        }
+
+        .page-title p {
+            margin: 0;
+
+            color: #6F7781;
+        }
+
+        /* =========================
+           Invoice Card
+        ========================= */
+
+        .invoice-card {
+            background-color: white;
+
+            padding: 30px;
+
+            border-radius: 10px;
+
+            border-top: 5px solid #CE620B;
+
+            box-shadow:
+                0 4px 15px rgba(4, 4, 4, 0.10);
+        }
+
+        .invoice-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 25px;
+
+            padding-bottom: 20px;
+
+            border-bottom: 1px solid #ddd;
+        }
+
+        .invoice-header h3 {
+            margin: 0;
+
+            color: #6A2B09;
+
+            font-size: 21px;
+        }
+
+        .invoice-id {
+            color: #6F7781;
+
+            font-size: 14px;
+        }
+
+        /* =========================
+           Details Grid
+        ========================= */
+
+        .invoice-details {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 18px;
+        }
+
+        .detail-box {
+            padding: 17px;
+
+            background-color: #F8F4EE;
+
+            border: 1px solid #ddd;
+
+            border-radius: 7px;
+        }
+
+        .detail-box label {
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: #6F7781;
+
+            font-size: 13px;
+
+            font-weight: bold;
+        }
+
+        .detail-box span {
+            color: #040404;
+
+            font-size: 15px;
+
+            font-weight: bold;
+        }
+
+        /* =========================
+           Status
+        ========================= */
+
+        .status-box {
+            background-color: #F8F4EE;
+
+            margin-top: 22px;
+
+            padding: 20px;
+
+            border-radius: 7px;
+
+            border: 1px solid #ddd;
+        }
+
+        .status-box h3 {
+            margin-top: 0;
+
+            color: #6A2B09;
+
+            font-size: 18px;
+        }
+
+        .statuses {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 18px;
+        }
+
+        .status-item label {
+            display: block;
+
+            color: #6F7781;
+
+            font-size: 13px;
+
+            margin-bottom: 6px;
+
+            font-weight: bold;
+        }
+
+        .status-item span {
+            font-weight: bold;
+        }
+
+        /* =========================
+           Error
+        ========================= */
+
+        #message {
+            text-align: center;
+
+            color: #6A2B09;
+
+            font-weight: bold;
+
+            margin-top: 25px;
+        }
+
+        /* =========================
+           Responsive
+        ========================= */
+
+        @media (max-width: 650px) {
+
+            .invoice-details,
+            .statuses {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 8px;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .invoice-card {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         Navigation
+    ========================= -->
+
+    <nav class="navbar">
+
+        <h1>Invoq</h1>
+
+        <a
+            href="/staff-dashboard"
+            class="back-button">
+
+            Back to Dashboard
+
+        </a>
+
+    </nav>
+
+
+    <!-- =========================
+         Main Content
+    ========================= -->
+
+    <main class="main-content">
+
+
+        <div class="page-title">
+
+            <h2>Invoice Details</h2>
+
+            <p>
+                View the details and current status of this invoice.
+            </p>
+
+        </div>
+
+
+        <div
+            class="invoice-card"
+            id="invoiceCard"
+            style="display: none;">
+
+
+            <div class="invoice-header">
+
+                <h3 id="invoiceNumber">
+                    Invoice
+                </h3>
+
+                <span
+                    class="invoice-id"
+                    id="invoiceId">
+                </span>
+
+            </div>
+
+
+            <!-- Invoice information -->
+
+            <div class="invoice-details">
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Invoice Number
+                    </label>
+
+                    <span id="invoiceNumberDetail">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Invoice Date
+                    </label>
+
+                    <span id="invoiceDate">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Due Date
+                    </label>
+
+                    <span id="dueDate">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Supplier
+                    </label>
+
+                    <span id="supplier">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Customer
+                    </label>
+
+                    <span id="customer">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        File Name
+                    </label>
+
+                    <span id="fileName">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Total Amount
+                    </label>
+
+                    <span id="totalAmount">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <label>
+                        Amount Paid
+                    </label>
+
+                    <span id="amountPaid">
+                        -
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Status -->
+
+            <div class="status-box">
+
+                <h3>
+                    Invoice Status
+                </h3>
+
+
+                <div class="statuses">
+
+
+                    <div class="status-item">
+
+                        <label>
+                            Processing Status
+                        </label>
+
+                        <span id="processingStatus">
+                            -
+                        </span>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <label>
+                            Payment Status
+                        </label>
+
+                        <span id="paymentStatus">
+                            -
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <p id="message"></p>
+
+
+    </main>
+
+
+    <script>
+
+        /*
+         * Get invoice ID from URL
+         */
+
+        const pathParts =
+            window.location.pathname.split("/");
+
+        const invoiceId =
+            pathParts[pathParts.length - 1];
+
+
+        /*
+         * Load invoice
+         */
+
+        fetch("/api/invoice/" + invoiceId)
+
+            .then(response =>
+                response.json()
+            )
+
+            .then(data => {
+
+                if (!data.success) {
+
+                    document.getElementById(
+                        "message"
+                    ).textContent =
+                        data.message;
+
+                    return;
+                }
+
+
+                const invoice =
+                    data.invoice;
+
+
+                /*
+                 * Display invoice information
+                 */
+
+                document.getElementById(
+                    "invoiceNumber"
+                ).textContent =
+                    invoice.invoice_number;
+
+
+                document.getElementById(
+                    "invoiceId"
+                ).textContent =
+                    "ID: " + invoice.invoice_id;
+
+
+                document.getElementById(
+                    "invoiceNumberDetail"
+                ).textContent =
+                    invoice.invoice_number;
+
+
+                document.getElementById(
+                    "invoiceDate"
+                ).textContent =
+                    invoice.invoice_date;
+
+
+                document.getElementById(
+                    "dueDate"
+                ).textContent =
+                    invoice.due_date;
+
+
+                document.getElementById(
+                    "supplier"
+                ).textContent =
+                    invoice.supplier;
+
+
+                document.getElementById(
+                    "customer"
+                ).textContent =
+                    invoice.customer;
+
+
+                document.getElementById(
+                    "fileName"
+                ).textContent =
+                    invoice.file_name;
+
+
+                document.getElementById(
+                    "totalAmount"
+                ).textContent =
+                    invoice.total_amount;
+
+
+                document.getElementById(
+                    "amountPaid"
+                ).textContent =
+                    invoice.amount_paid;
+
+
+                document.getElementById(
+                    "processingStatus"
+                ).textContent =
+                    invoice.processing_status;
+
+
+                document.getElementById(
+                    "paymentStatus"
+                ).textContent =
+                    invoice.payment_status;
+
+
+                /*
+                 * Show invoice card
+                 */
+
+                document.getElementById(
+                    "invoiceCard"
+                ).style.display =
+                    "block";
+
+            })
+
+
+            .catch(error => {
+
+                console.error(error);
+
+                document.getElementById(
+                    "message"
+                ).textContent =
+                    "Unable to load invoice details.";
+
+            });
+
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Invoq</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        /* --------------------------
+           Page
+          -------------------------- */
+
+        body {
+            font-family: Arial, sans-serif;
+
+            background-color: #f8f4ee;
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+
+        /* --------------------------
+           Login Container
+          -------------------------- */
+
+        .login-container {
+
+            background-color: white;
+
+            width: 370px;
+
+            padding: 35px;
+
+            border-radius: 10px;
+
+            border-top: 6px solid #6A2B09;
+
+            box-shadow:
+                0 4px 15px rgba(4, 4, 4, 0.12);
+        }
+
+
+        /* --------------------------
+           Invoq Branding
+          -------------------------- */
+
+        h1 {
+
+            text-align: center;
+
+            font-size: 30px;
+
+            margin: 0 0 8px 0;
+
+            color: #6A2B09;
+
+            letter-spacing: 1px;
+        }
+
+
+        h2 {
+
+            text-align: center;
+
+            margin: 0 0 28px 0;
+
+            color: #040404;
+
+            font-size: 20px;
+        }
+
+
+        /* --------------------------
+           Labels
+          -------------------------- */
+
+        label {
+
+            display: block;
+
+            margin-top: 15px;
+
+            margin-bottom: 6px;
+
+            color: #040404;
+
+            font-size: 14px;
+
+            font-weight: bold;
+        }
+
+
+        /* --------------------------
+           Input Fields
+          -------------------------- */
+
+        input {
+
+            width: 100%;
+
+            padding: 11px;
+
+            border: 1px solid #6F7781;
+
+            border-radius: 5px;
+
+            background-color: #ffffff;
+
+            color: #040404;
+
+            font-size: 14px;
+
+            outline: none;
+
+            transition: 0.2s;
+        }
+
+
+        input:focus {
+
+            border-color: #CE620B;
+
+            box-shadow:
+                0 0 0 3px rgba(252, 184, 97, 0.35);
+        }
+        /* --------------------------
+         Password Field
+        -------------------------- */
+
+        .password-container {
+
+          position: relative;
+
+          width: 100%;
+        }
+
+
+        .password-container input {
+
+          padding-right: 45px;
+        }
+
+        /* --------------------------
+          Password Eye Icon
+        -------------------------- */
+
+
+.toggle-password {
+
+    position: absolute;
+
+    right: 10px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+    margin: 0;
+
+    border: none;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+
+.toggle-password:hover {
+
+    background: transparent;
+}
+
+
+.eye-icon {
+
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+
+    stroke: #6F7781;
+
+    stroke-width: 1.8;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+    transition: 0.2s;
+}
+
+
+.toggle-password:hover .eye-icon {
+
+    stroke: #6A2B09;
+
+}
+
+        input::placeholder {
+
+            color: #6F7781;
+        }
+
+
+        /* --------------------------
+           Login Button
+          -------------------------- */
+
+        button {
+
+            width: 100%;
+
+            padding: 11px;
+
+            margin-top: 25px;
+
+            border: none;
+
+            border-radius: 5px;
+
+            background-color: #CE620B;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+
+        button:hover {
+
+            background-color: #6A2B09;
+        }
+
+
+        button:active {
+
+            background-color: #040404;
+        }
+
+
+        /* --------------------------
+           Login Message
+          --------------------------*/
+
+        #message {
+
+            text-align: center;
+
+            margin-top: 15px;
+
+            min-height: 20px;
+
+            color: #6F7781;
+
+            font-size: 14px;
+        }
+
+
+        /* --------------------------
+           Responsive Design
+        ----------------------------- */
+
+        @media (max-width: 450px) {
+
+            .login-container {
+
+                width: calc(100% - 30px);
+
+                padding: 28px 22px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="login-container">
+
+
+        <h1>Invoq</h1>
+
+        <h2>Login</h2>
+
+
+        <form id="loginForm">
+
+
+            <label for="username">
+                Username
+            </label>
+
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter username"
+            >
+
+
+            <label for="password">
+                Password
+            </label>
+
+         <div class="password-container">
+
+            <input
+               type="password"
+               id="password"
+               name="password"
+               placeholder="Enter password"
+            >
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="toggle-password"
+              title="Show password"
+              aria-label="Show password"
+            >
+              <svg
+                 class="eye-icon"
+                 viewBox="0 0 24 24"
+                 aria-hidden="true"
+                >
+                 <path
+                    d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"
+                 ></path>
+
+                 <circle
+                   cx="12"
+                   cy="12"
+                   r="2.5"
+                 ></circle>
+               </svg>
+          </button>
+
+         </div>
+        
+
+
+            <button type="submit">
+                Login
+            </button>
+
+
+        </form>
+
+
+        <p id="message"></p>
+
+
+    </div>
+
+
+    <script>
+    
+
+        const loginForm =
+            document.getElementById("loginForm");
+
+        const password =
+            document.getElementById("password");
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+
+        togglePassword.addEventListener(
+           "click",
+           function() {
+
+              if (password.type === "password") {
+
+                 password.type = "text";
+
+                 togglePassword.title =
+                   "Hide password";
+
+                 togglePassword.setAttribute(
+                   "aria-label",
+                   "Hide password"
+                 );
+
+                } else {
+
+                  password.type = "password";
+ 
+                  togglePassword.title =
+                   "Show password";
+
+                  togglePassword.setAttribute(
+                    "aria-label",
+                    "Show password"
+                 );
+
+                }
+
+            }
+       );
+        loginForm.addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+
+                const username =
+                    document.getElementById("username").value;
+
+                const password =
+                    document.getElementById("password").value;
+
+                const message =
+                    document.getElementById("message");
+
+
+                if (username === "" || password === "") {
+
+                    message.textContent =
+                        "Please enter your username and password.";
+
+                    return;
+                }
+
+
+                const formData =
+                    new FormData();
+
+
+                formData.append(
+                    "username",
+                    username
+                );
+
+                formData.append(
+                    "password",
+                    password
+                );
+
+
+                fetch("/login", {
+
+                    method: "POST",
+
+                    body: formData
+
+                })
+
+                .then(response =>
+                    response.json()
+                )
+
+                .then(data => {
+
+                    message.textContent =
+                        data.message;
+
+
+                    if (data.success) {
+
+
+                        if (data.role === "manager") {
+
+                            window.location.href =
+                                "/manager-dashboard";
+
+
+                        } else if (data.role === "staff") {
+
+                            window.location.href =
+                                "/staff-dashboard";
+
+                        }
+
+                    }
+
+                })
+
+                .catch(error => {
+
+                    message.textContent =
+                        "An error occurred. Please try again.";
+
+                    console.error(error);
+
+                });
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
