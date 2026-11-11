@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Manager Dashboard | Invoq</title>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
 
@@ -68,7 +70,9 @@
 
         .nav-link {
 
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
 
             padding: 13px 15px;
 
@@ -489,6 +493,7 @@
 
         <a href="/manager-dashboard"
            class="nav-link active">
+           <i class="fas fa-home"></i>
 
             Dashboard
 
@@ -497,22 +502,25 @@
 
         <a href="#invoices"
            class="nav-link">
+           <i class="fas fa-file-invoice"></i>
 
             Invoices
 
         </a>
 
 
-        <a href="#reports"
+        <a href="#ActivityLogs"
            class="nav-link">
+           <i class="fas fa-list"></i>
 
-            Reports
+            Activity Logs
 
         </a>
 
 
         <a href="/"
            class="nav-link">
+           <i class="fas fa-sign-out-alt"></i>
 
             Logout
 
@@ -538,8 +546,8 @@
                     Manager Dashboard
                 </h1>
 
-                <p>
-                    Monitor and manage invoice processing
+                <p id="welcomeMessage">
+                    Welcome back!Your management workspace is ready for you.
                 </p>
 
             </div>
@@ -708,11 +716,11 @@
         </section>
 
 <!-- =========================
-     Reports
+     Activity Logs
 ========================== -->
 
 <section class="section"
-         id="reports">
+         id="ActivityLogs">
 
     <div class="section-header">
 
@@ -778,6 +786,29 @@
 
     
 <script>
+    // Display a time-based welcome message
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const welcomeMessage =
+        document.getElementById("welcomeMessage");
+
+    const currentHour = new Date().getHours();
+
+    let greeting;
+
+    if (currentHour < 12) {
+        greeting = "Good morning";
+    } else if (currentHour < 17) {
+        greeting = "Good afternoon";
+    } else {
+        greeting = "Good evening";
+    }
+
+    welcomeMessage.textContent =
+        greeting + "! Welcome back to your Invoq management workspace.";
+
+    });
     // =========================
     // Load Manager Invoices
     // =========================
@@ -832,103 +863,108 @@
     }
 
 
-    // =========================
-    // Display Manager Invoices
-    // =========================
+  // =========================
+  // Display Manager Invoices
+  // =========================
 
-    function displayInvoices(invoices) {
+  function displayInvoices(invoices) {
 
-        const tableBody = document.getElementById("invoiceTableBody");
+     const tableBody = document.getElementById("invoiceTableBody");
 
-        tableBody.innerHTML = "";
+     tableBody.innerHTML = "";
 
-        if (invoices.length === 0) {
+      if (invoices.length === 0) {
 
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="7"
-                        style="text-align:center; color:#6F7781;">
-                        No invoices found.
-                    </td>
-                </tr>
-            `;
+         tableBody.innerHTML = `
+             <tr>
+                 <td colspan="7"
+                     style="text-align:center; color:#6F7781;">
+                     No invoices found.
+                 </td>
+             </tr>
+           `;
 
-            return;
+          return;
         }
 
-        invoices.forEach(invoice => {
+      invoices.forEach(invoice => {
 
-            const row = document.createElement("tr");
+          const row = document.createElement("tr");
 
-            let actionContent = "";
+          let actionContent = "";
 
-            // Invoice has not been processed yet
-            if (invoice[5] !== "Processed") {
+         // Invoice has not been processed yet
+          if (invoice[5] !== "Processed") {
 
-                actionContent = `
-                    <span>
-                        Awaiting Processing
-                    </span>
+              actionContent = `
+                  <span>
+                      Awaiting Processing
+                  </span>
                 `;
 
             }
 
-            // Invoice has been processed and is awaiting manager decision
-            else if (invoice[6] === "Pending") {
+         // Invoice is awaiting manager decision
+           else if (invoice[6] === "Pending") {
 
-                actionContent = `
-                    <button type="button"
-                            onclick="approveInvoice('${invoice[0]}')">
-                        Approve
-                    </button>
+              actionContent = `
+                  <button type="button"
+                          onclick="approveInvoice('${invoice[0]}')">
+                      Approve
+                  </button>
 
-                    <button type="button"
-                            onclick="rejectInvoice('${invoice[0]}')">
-                        Reject
-                    </button>
+                  <button type="button"
+                          onclick="rejectInvoice('${invoice[0]}')">
+                      Reject
+                  </button>
                 `;
 
             }
 
-            // Invoice has already been approved
-            else if (invoice[6] === "Approved") {
+         // Invoice has been approved
+          else if (invoice[6] === "Approved") {
 
-                actionContent = `
-                    <span>
-                        Approved
-                    </span>
+              actionContent = `
+                  <span>Approved</span>
+
+                  <br><br>
+
+                  <button type="button"
+                          onclick="window.location.href='/download-payment-receipt/${invoice[0]}'">
+                      Download Receipt
+                  </button>
+               `;
+
+            }
+
+         // Invoice has been rejected
+          else if (invoice[6] === "Rejected") {
+
+              actionContent = `
+                  <span>
+                      Rejected
+                  </span>
                 `;
 
             }
 
-            // Invoice has already been rejected
-            else if (invoice[6] === "Rejected") {
-
-                actionContent = `
-                    <span>
-                        Rejected
-                    </span>
-                `;
-
-            }
-
-            row.innerHTML = `
-                <td>${invoice[1]}</td>
-                <td>${invoice[2]}</td>
-                <td>${invoice[3]}</td>
-                <td>${Number(invoice[4]).toLocaleString()}</td>
-                <td>${invoice[5]}</td>
-                <td>${invoice[7]}</td>
-                <td>
-                    ${actionContent}
-                </td>
+          row.innerHTML = `
+              <td>${invoice[1]}</td>
+              <td>${invoice[2]}</td>
+              <td>${invoice[3]}</td>
+              <td>${Number(invoice[4]).toLocaleString()}</td>
+              <td>${invoice[5]}</td>
+              <td>${invoice[7]}</td>
+              <td>
+                  ${actionContent}
+              </td>
             `;
 
-            tableBody.appendChild(row);
+          tableBody.appendChild(row);
 
         });
     }
-     // =========================
+    // =========================
     // Approve Invoice
     // =========================
 
@@ -986,63 +1022,115 @@
     }
 
 
-    // =========================
-    // Reject Invoice
-    // =========================
+   // =========================
+   // Reject Invoice
+   // =========================
 
-    async function rejectInvoice(invoiceId) {
+   async function rejectInvoice(invoiceId) {
 
-        const confirmed = confirm(
-            "Are you sure you want to reject this invoice?"
+      const reasons = [
+        "Wrong agreed amount",
+        "Overcharging",
+        "Incorrect calculations",
+        "Duplicate invoice",
+        "Incorrect billing details",
+        "Missing supporting documents",
+        "Incorrect goods or services",
+        "Other"
+      ];
+
+      const reasonList = reasons
+         .map((reason, index) => `${index + 1}. ${reason}`)
+         .join("\n");
+
+      const choice = prompt(
+         "Select a rejection reason by entering its number:\n\n" +
+         reasonList
+       );
+
+      if (choice === null) {
+         return;
+        }
+
+      const selectedNumber = Number(choice);
+
+    if (
+        !Number.isInteger(selectedNumber) ||
+        selectedNumber < 1 ||
+        selectedNumber > reasons.length
+    ) {
+        alert("Please enter a valid reason number.");
+        return;
+    }
+
+    const rejectionReason = reasons[selectedNumber - 1];
+
+    const rejectionComments = prompt(
+        "Enter additional comments explaining the rejection:"
+    );
+
+    if (rejectionComments === null) {
+        return;
+    }
+
+    if (
+        rejectionReason === "Other" &&
+        rejectionComments.trim() === ""
+    ) {
+        alert("Please explain the reason for rejection.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to reject this invoice?\n\n" +
+        "Reason: " + rejectionReason
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/manager-invoice-action",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    invoice_id: invoiceId,
+                    action: "reject",
+                    rejection_reason: rejectionReason,
+                    rejection_comments: rejectionComments.trim()
+                })
+            }
         );
 
-        if (!confirmed) {
+        const data = await response.json();
+
+        if (!data.success) {
+            alert(data.message);
             return;
         }
 
-        try {
+        alert(data.message);
 
-            const response = await fetch(
-                "/manager-invoice-action",
-                {
-                    method: "POST",
+        loadInvoices();
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+    } catch (error) {
 
-                    body: JSON.stringify({
-                        invoice_id: invoiceId,
-                        action: "reject"
-                    })
-                }
-            );
+        console.error(
+            "Error rejecting invoice:",
+            error
+        );
 
-            const data = await response.json();
-
-            if (!data.success) {
-                alert(data.message);
-                return;
-            }
-
-            alert(data.message);
-
-            // Reload invoices and their statuses
-            loadInvoices();
-
-        } catch (error) {
-
-            console.error(
-                "Error rejecting invoice:",
-                error
-            );
-
-            alert(
-                "Unable to reject the invoice."
-            );
-        }
+        alert("Unable to reject the invoice.");
     }
-
+  }
 
     // =========================
     // Invoice Search

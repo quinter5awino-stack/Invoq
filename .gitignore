@@ -3,4 +3,7 @@ __pycache__/
 *.pyc
 .env
 uploads/
+receipts/
 invoq_backup.sql
+certificates/
+update_invoice_hashes.py

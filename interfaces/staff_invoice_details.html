@@ -231,6 +231,48 @@
             font-weight: bold;
         }
 
+       /* =========================
+         Process Invoice
+       ========================= */
+
+       .process-section {
+           margin-top: 25px;
+
+           padding-top: 20px;
+
+           border-top: 1px solid #ddd;
+
+           text-align: right;
+        }
+
+       .process-button {
+           background-color: #CE620B;
+
+           color: white;
+
+           border: none;
+
+           padding: 11px 20px;
+
+           border-radius: 5px;
+
+           font-weight: bold;
+
+           font-size: 14px;
+
+           cursor: pointer;
+        }
+
+       .process-button:hover {
+           background-color: #F5A04A;
+        }
+
+       .process-button:disabled {
+           background-color: #6F7781;
+
+           cursor: not-allowed;
+        }
+
         /* =========================
            Error
         ========================= */
@@ -492,6 +534,18 @@
                 </div>
 
             </div>
+            <!---Process Invoice----->
+            <div class="process-section">
+               <button
+                    type="button"
+                    id="processButton"
+                    class="process-button">
+
+                    Process Invoice
+
+                </button>
+
+            </div>
 
 
         </div>
@@ -529,7 +583,6 @@
             .then(data => {
 
                 if (!data.success) {
-
                     document.getElementById(
                         "message"
                     ).textContent =
@@ -641,6 +694,100 @@
                     "Unable to load invoice details.";
 
             });
+
+        /*
+         * Process invoice
+        */
+
+        document.getElementById(
+            "processButton"
+        ).addEventListener(
+            "click",
+            function() {
+
+                const processButton =
+                    document.getElementById(
+                        "processButton"
+                    );
+
+                const message =
+                    document.getElementById(
+                        "message"
+                    );
+
+                processButton.disabled = true;
+
+                processButton.textContent =
+                    "Processing...";
+
+                fetch(
+                    "/process-invoice/" + invoiceId,
+                    {
+                        method: "POST"
+                    }
+                )
+
+                    .then(response =>
+                        response.json()
+                    )
+
+                    .then(data => {
+
+                        message.textContent =
+                            data.message;
+
+                        if (data.success) {
+
+                            document.getElementById(
+                                "processingStatus"
+                            ).textContent =
+                                data.processing_status;
+
+                            processButton.textContent =
+                                "Processed";
+
+                            /*
+                             * Reload invoice details
+                             * so all extracted fields
+                             * are displayed.
+                             */
+
+                            setTimeout(
+                                function() {
+                                    window.location.reload();
+                                },
+                                1000
+                            );
+
+                        } else {
+
+                            processButton.disabled =
+                                false;
+
+                            processButton.textContent =
+                                "Process Invoice";
+
+                        }
+
+                    })
+
+                    .catch(error => {
+
+                        console.error(error);
+
+                        message.textContent =
+                            "Unable to process invoice.";
+
+                        processButton.disabled =
+                            false;
+
+                        processButton.textContent =
+                            "Process Invoice";
+
+                    });
+
+            }
+        );
 
     </script>
 

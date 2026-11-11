@@ -552,7 +552,7 @@
                 class="upload-button"
                 disabled>
 
-                Process Invoice
+                Upload
 
             </button>
 
@@ -561,108 +561,6 @@
 
 
         </div>
-
-
-        <!-- =========================
-             Invoice Results
-        ========================== -->
-
-        <div
-            class="invoice-results"
-            id="invoiceResults">
-
-
-            <h2>
-                Extracted Invoice Details
-            </h2>
-
-
-            <div class="invoice-details">
-
-
-                <div class="detail-box">
-
-                    <label>
-                        Invoice Number
-                    </label>
-
-                    <span id="invoiceNumber">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-                <div class="detail-box">
-
-                    <label>
-                        Invoice Date
-                    </label>
-
-                    <span id="invoiceDate">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-                <div class="detail-box">
-
-                    <label>
-                        Supplier
-                    </label>
-
-                    <span id="supplier">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-                <div class="detail-box">
-
-                    <label>
-                        Customer
-                    </label>
-
-                    <span id="customer">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-                <div class="detail-box">
-
-                    <label>
-                        Total Amount
-                    </label>
-
-                    <span id="totalAmount">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-                <div class="detail-box">
-
-                    <label>
-                        File Name
-                    </label>
-
-                    <span id="resultFileName">
-                        Not detected
-                    </span>
-
-                </div>
-
-
-            </div>
-
-
-        </div>
-
 
     </main>
 
@@ -683,10 +581,6 @@
 
         const dropZone =
             document.getElementById("dropZone");
-
-        const invoiceResults =
-            document.getElementById("invoiceResults");
-
 
         /*
          * Open file browser
@@ -851,54 +745,9 @@
                         data.message;
 
 
-                    document.getElementById(
-                        "invoiceNumber"
-                    ).textContent =
-                        data.invoice_number ||
-                        "Not detected";
-
-
-                    document.getElementById(
-                        "invoiceDate"
-                    ).textContent =
-                        data.invoice_date ||
-                        "Not detected";
-
-
-                    document.getElementById(
-                        "supplier"
-                    ).textContent =
-                        data.supplier ||
-                        "Not detected";
-
-
-                    document.getElementById(
-                        "customer"
-                    ).textContent =
-                        data.customer ||
-                        "Not detected";
-
-
-                    document.getElementById(
-                        "totalAmount"
-                    ).textContent =
-                        data.total_amount ||
-                        "Not detected";
-
-
-                    document.getElementById(
-                        "resultFileName"
-                    ).textContent =
-                        data.filename;
-
-
-                    invoiceResults.style.display =
-                        "block";
-
-
                 } else {
 
-                    message.textContent
+                    message.textContent =
                     
                         data.message;
 

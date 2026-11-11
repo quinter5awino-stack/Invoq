@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Staff Dashboard | Invoq</title>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
 
@@ -67,8 +69,9 @@
 
 
         .nav-link {
-
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
 
             padding: 13px 15px;
 
@@ -472,10 +475,33 @@
 
 </head>
 <script>
+    /*Display a time-based welcome message
+    */
 
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const welcomeMessage =
+        document.getElementById("welcomeMessage");
+
+    const currentHour = new Date().getHours();
+
+    let greeting;
+
+    if (currentHour < 12) {
+        greeting = "Good morning";
+    } else if (currentHour < 17) {
+        greeting = "Good afternoon";
+    } else {
+        greeting = "Good evening";
+    }
+
+    welcomeMessage.textContent =
+        greeting + "! Welcome back to your Invoq workspace.";
+
+    });
     /*
       Load staff dashboard data
-     */
+    */
 
     fetch("/staff-dashboard-data")
 
@@ -659,6 +685,7 @@
 
         <a href="/staff-dashboard"
            class="nav-link active">
+           <i class="fas fa-home"></i>
 
             Dashboard
 
@@ -667,7 +694,7 @@
 
         <a href="/upload"
            class="nav-link">
-
+           <i class="fas fa-upload"></i>
             Upload Invoice
 
         </a>
@@ -675,6 +702,7 @@
 
         <a href="#invoices"
            class="nav-link">
+           <i class="fas fa-file-invoice"></i>
 
             My Invoices
 
@@ -683,7 +711,7 @@
 
         <a href="/"
            class="nav-link">
-
+           <i class="fas fa-sign-out-alt"></i>
             Logout
 
         </a>
@@ -708,8 +736,8 @@
                     Staff Dashboard
                 </h1>
 
-                <p>
-                    View and process assigned invoices
+                <p id="welcomeMessage">
+                    Welcome back!Your workspace is ready for you.
                 </p>
 
             </div>
@@ -753,7 +781,7 @@
             <div class="summary-card">
 
                 <h3>
-                    Pending Processing
+                    Pending processing
                 </h3>
 
                 <div class="number">
