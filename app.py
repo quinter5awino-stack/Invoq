@@ -97,7 +97,7 @@ def generate_payment_receipt(invoice_id):
             i.invoice_number,
             i.supplier,
             i.customer,
-            i.total_amount,
+            p.amount,
             p.payment_date,
             p.payment_status,
             p.approved_by
@@ -128,6 +128,8 @@ def generate_payment_receipt(invoice_id):
 
     receipt_number = f"REC-{invoice_id}"
 
+    os.makedirs(RECEIPTS_FOLDER, exist_ok=True)
+
     receipt_path = os.path.join(
         RECEIPTS_FOLDER,
         f"{receipt_number}.pdf"
@@ -143,14 +145,10 @@ def generate_payment_receipt(invoice_id):
     )
 
     styles = getSampleStyleSheet()
-
     content = []
 
     content.append(
-        Paragraph(
-            "<b>INVOQ</b>",
-            styles["Title"]
-        )
+        Paragraph("<b>INVOQ</b>", styles["Title"])
     )
 
     content.append(Spacer(1, 10))
@@ -182,10 +180,14 @@ def generate_payment_receipt(invoice_id):
 
     receipt_table.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F8F4EE")),
-            ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#040404")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+            ("BACKGROUND", (0, 0), (0, -1),
+             colors.HexColor("#F8F4EE")),
+            ("TEXTCOLOR", (0, 0), (-1, -1),
+             colors.HexColor("#040404")),
+            ("FONTNAME", (0, 0), (0, -1),
+             "Helvetica-Bold"),
+            ("FONTNAME", (1, 0), (1, -1),
+             "Helvetica"),
             ("FONTSIZE", (0, 0), (-1, -1), 10),
             ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
             ("PADDING", (0, 0), (-1, -1), 10),
@@ -194,13 +196,12 @@ def generate_payment_receipt(invoice_id):
     )
 
     content.append(receipt_table)
-
     content.append(Spacer(1, 25))
 
     content.append(
         Paragraph(
-            "This receipt confirms that payment has been recorded "
-            "successfully in Invoq.",
+            "This receipt confirms that payment has been "
+            "recorded successfully in Invoq.",
             styles["Normal"]
         )
     )
@@ -254,17 +255,26 @@ def download_payment_receipt(invoice_id):
         receipt_filename
     )
 
+    # Regenerate receipt if the PDF is missing
     if not os.path.exists(receipt_path):
-        return jsonify({
-            "success": False,
-            "message": "Receipt file not found."
-        }), 404
+
+        try:
+            receipt_path = generate_payment_receipt(invoice_id)
+
+        except Exception as error:
+            print("Receipt regeneration error:", error)
+
+            return jsonify({
+                "success": False,
+                "message": "Unable to regenerate receipt."
+            }), 500
 
     return send_from_directory(
         RECEIPTS_FOLDER,
         receipt_filename,
         as_attachment=True
     )
+
 # -------------------------
 # Login page
 # -------------------------
