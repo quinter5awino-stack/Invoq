@@ -502,34 +502,43 @@
                 </h3>
 
 
-                <div class="statuses">
+             <div class="statuses">
 
+                  <div class="status-item">
 
-                    <div class="status-item">
+                      <label>
+                        Processing Status
+                       </label>
 
-                        <label>
-                            Processing Status
-                        </label>
+                       <span id="processingStatus">
 
-                        <span id="processingStatus">
-                            -
                         </span>
 
                     </div>
 
-
                     <div class="status-item">
 
-                        <label>
-                            Payment Status
-                        </label>
+                      <label>
+                       Approval Status
+                      </label>
 
-                        <span id="paymentStatus">
-                            -
-                        </span>
+                      <span id="approvalStatus">
+            -
+                      </span>
 
                     </div>
 
+                    <div class="status-item">
+
+                     <label>
+                      Payment Status
+                     </label>
+
+                     <span id="paymentStatus">
+            -
+                     </span>
+
+                    </div>
 
                 </div>
 
@@ -664,7 +673,11 @@
                     "processingStatus"
                 ).textContent =
                     invoice.processing_status;
-
+                    
+                document.getElementById(
+                    "approvalStatus"
+                ).textContent =
+                    invoice.payment_approval_status;    
 
                 document.getElementById(
                     "paymentStatus"

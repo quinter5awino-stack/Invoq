@@ -66,6 +66,17 @@
 
             margin-bottom: 40px;
         }
+        
+        .logo::after {
+            content: "";
+            display: block;
+            width: 45px;
+            height: 4px;
+            background-color: #CE620B;
+            margin: 10px auto 0;
+            border-radius: 5px;
+        }
+
 
 
         .nav-link {
@@ -1132,28 +1143,30 @@
     }
   }
 
-    // =========================
-    // Invoice Search
-    // =========================
+// =========================
+// Invoice Search
+// =========================
 
-    document.getElementById("invoiceSearch").addEventListener("input", function () {
+document.getElementById("invoiceSearch").addEventListener("input", function () {
 
-        const searchTerm = this.value.toLowerCase();
+    const searchTerm = this.value.toLowerCase().trim();
 
-        const filteredInvoices = managerInvoices.filter(invoice => {
+    const filteredInvoices = managerInvoices.filter(invoice => {
 
-            return invoice[1].toLowerCase().includes(searchTerm) ||
-                   invoice[2].toLowerCase().includes(searchTerm) ||
-                   invoice[5].toLowerCase().includes(searchTerm) ||
-                   invoice[7].toLowerCase().includes(searchTerm);
-
-        });
-
-        displayInvoices(filteredInvoices);
+        return [
+            invoice[1],
+            invoice[2],
+            invoice[5],
+            invoice[7]
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(searchTerm)
+        );
 
     });
 
+    displayInvoices(filteredInvoices);
 
+});
     // =========================
     // Load invoices when dashboard opens
     // =========================
@@ -1164,26 +1177,26 @@
     // Load Activity Logs
     // =========================
 
-    async function loadActivityLogs() {
+ async function loadActivityLogs() {
 
-       const tableBody =
-          document.getElementById("activityLogTableBody");
+    const tableBody =
+        document.getElementById("activityLogTableBody");
 
-        try {
+    try {
 
-          const response =
+        const response =
             await fetch("/manager-activity-logs");
 
-          const data =
+        const data =
             await response.json();
 
-          if (!data.success) {
+        if (!data.success) {
             throw new Error(data.message);
-           }
+        }
 
-           tableBody.innerHTML = "";
+        tableBody.innerHTML = "";
 
-           if (data.logs.length === 0) {
+        if (data.logs.length === 0) {
 
             tableBody.innerHTML = `
                 <tr>
@@ -1195,15 +1208,33 @@
             `;
 
             return;
-          }
+        }
 
-          data.logs.forEach(log => {
+        data.logs.forEach(log => {
 
             const row =
                 document.createElement("tr");
 
+            // Convert timestamp to Kenya time
+            const logDate = new Date(log[6]);
+
+            const formattedDate = logDate.toLocaleString(
+                "en-GB",
+                {
+                    timeZone: "Africa/Nairobi",
+                    weekday: "short",
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false
+                }
+            );
+
             row.innerHTML = `
-                <td>${log[6]}</td>
+                <td>${formattedDate}</td>
                 <td>${log[2]}</td>
                 <td>${log[3]}</td>
                 <td>${log[4] || "-"}</td>
@@ -1212,30 +1243,32 @@
 
             tableBody.appendChild(row);
 
-          });
+        });
 
-        } catch (error) {
+    } catch (error) {
 
-         console.error(
+        console.error(
             "Error loading activity logs:",
             error
-         );
+        );
 
-         tableBody.innerHTML = `
+        tableBody.innerHTML = `
             <tr>
                 <td colspan="5"
                     style="text-align:center; color:#6F7781;">
                     Unable to load activity logs.
                 </td>
             </tr>
-         `;
-        }
+        `;
     }
- //=========================
+}
+ //============================================
  // Load activity logs when the dashboard opens
- //=========================
+ //============================================
 
     loadActivityLogs();
+// Automatically refresh activity logs every 10 seconds
+ setInterval(loadActivityLogs, 10000);    
 
 </script>
 

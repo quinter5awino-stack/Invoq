@@ -1,4 +1,4 @@
-from flask import Flask, send_from_directory, request, jsonify, session
+from flask import Flask, render_template, send_from_directory, request, jsonify, session
 from flask_mysqldb import MySQL
 from werkzeug.security import check_password_hash
 
@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(__name__,template_folder="interfaces")
 app.secret_key = os.environ.get("SECRET_KEY", "invoq-local-development-key")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -272,10 +272,7 @@ def download_payment_receipt(invoice_id):
 @app.route("/")
 def login():
 
-    return send_from_directory(
-        "interfaces",
-        "login.html"
-    )
+    return render_template("login.html")
 
 
 # -------------------------
@@ -760,17 +757,16 @@ def manager_activity_logs():
 # -------------------------
 # Staff invoice details
 # -------------------------
+
 @app.route("/api/invoice/<invoice_id>")
 def invoice_details(invoice_id):
 
-    # Check if user is logged in
     if "user_id" not in session:
         return jsonify({
             "success": False,
             "message": "Please log in first."
         }), 401
 
-    # Only staff can use this route for now
     if session.get("role") != "staff":
         return jsonify({
             "success": False,
@@ -792,6 +788,7 @@ def invoice_details(invoice_id):
             amount_paid,
             file_name,
             processing_status,
+            payment_approval_status,
             payment_status,
             uploaded_by,
             uploaded_at,
@@ -800,17 +797,12 @@ def invoice_details(invoice_id):
         WHERE invoice_id = %s
           AND uploaded_by = %s
         """,
-        (
-            invoice_id,
-            session["user_id"]
-        )
+        (invoice_id, session["user_id"])
     )
 
     invoice = cursor.fetchone()
-
     cursor.close()
 
-    # Invoice not found
     if not invoice:
         return jsonify({
             "success": False,
@@ -824,7 +816,6 @@ def invoice_details(invoice_id):
         "invoice": {
 
             "invoice_id": invoice[0],
-
             "invoice_number": invoice[1],
 
             "invoice_date": str(invoice[2])
@@ -833,33 +824,30 @@ def invoice_details(invoice_id):
             "due_date": str(invoice[3])
                 if invoice[3] else "Not detected",
 
-            "supplier": invoice[4]
-                or "Not detected",
-
-            "customer": invoice[5]
-                or "Not detected",
+            "supplier": invoice[4] or "Not detected",
+            "customer": invoice[5] or "Not detected",
 
             "total_amount": str(invoice[6])
-                if invoice[6] is not None
-                else "0.00",
+                if invoice[6] is not None else "0.00",
 
             "amount_paid": str(invoice[7])
-                if invoice[7] is not None
-                else "0.00",
+                if invoice[7] is not None else "0.00",
 
             "file_name": invoice[8],
 
             "processing_status": invoice[9],
 
-            "payment_status": invoice[10],
+            "payment_approval_status": invoice[10],
 
-            "uploaded_by": invoice[11],
+            "payment_status": invoice[11],
 
-            "uploaded_at": str(invoice[12])
-                if invoice[12] else "Not available",
+            "uploaded_by": invoice[12],
 
-            "processed_at": str(invoice[13])
-                if invoice[13] else "Not processed"
+            "uploaded_at": str(invoice[13])
+                if invoice[13] else "Not available",
+
+            "processed_at": str(invoice[14])
+                if invoice[14] else "Not processed"
 
         }
 
@@ -1088,10 +1076,7 @@ def extract_total_amount(text):
 # Upload invoice
 # -------------------------
 
-@app.route(
-    "/upload-invoice",
-    methods=["POST"]
-)
+@app.route("/upload-invoice", methods=["POST"])
 def upload_invoice():
 
     # Check if user is logged in
@@ -1112,7 +1097,7 @@ def upload_invoice():
         return jsonify({
             "success": False,
             "message": "No invoice file was selected."
-        })
+        }), 400
 
     file = request.files["invoice"]
 
@@ -1120,21 +1105,28 @@ def upload_invoice():
         return jsonify({
             "success": False,
             "message": "No invoice file was selected."
-        })
+        }), 400
 
     if not file.filename.lower().endswith(".pdf"):
         return jsonify({
             "success": False,
             "message": "Only PDF files are allowed."
-        })
+        }), 400
+
+    cursor = None
+    file_path = None
 
     try:
+
         # =========================
-        # Check for duplicate PDF
+        # Read PDF and check duplicate
         # =========================
 
         file_content = file.read()
-        file_hash = hashlib.sha256(file_content).hexdigest()
+
+        file_hash = hashlib.sha256(
+            file_content
+        ).hexdigest()
 
         cursor = mysql.connection.cursor()
 
@@ -1151,13 +1143,269 @@ def upload_invoice():
         duplicate_invoice = cursor.fetchone()
 
         if duplicate_invoice:
-            cursor.close()
-
             return jsonify({
                 "success": False,
                 "message": (
                     "This PDF has already been uploaded. "
                     f"Existing invoice: {duplicate_invoice[0]}"
+                )
+            }), 409
+
+        # =========================
+        # Temporarily save PDF
+        # =========================
+
+        os.makedirs(
+            app.config["UPLOAD_FOLDER"],
+            exist_ok=True
+        )
+
+        stored_filename = f"{file_hash}.pdf"
+
+        file_path = os.path.join(
+            app.config["UPLOAD_FOLDER"],
+            stored_filename
+        )
+
+        with open(file_path, "wb") as pdf_file:
+            pdf_file.write(file_content)
+
+        # =========================
+        # Extract PDF text
+        # =========================
+
+        text = extract_pdf_text(file_path)
+
+        # =========================
+        # Extract invoice fields
+        # =========================
+
+        invoice_number = extract_invoice_number(text)
+        invoice_date = extract_invoice_date(text)
+        total_amount = extract_total_amount(text)
+        due_date = extract_due_date(text)
+
+        supplier = find_value(
+            text,
+            ["supplier", "vendor", "seller"]
+        )
+
+        customer = find_value(
+            text,
+            ["customer", "bill to", "billed to"]
+        )
+
+        # =========================
+        # Validate required fields
+        # =========================
+
+        required_fields = [
+            invoice_number,
+            invoice_date,
+            due_date,
+            supplier,
+            customer,
+            total_amount
+        ]
+
+        if not all(required_fields):
+
+            os.remove(file_path)
+            file_path = None
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Invoice upload rejected. "
+                    "Some required invoice information "
+                    "could not be extracted."
+                )
+            }), 400
+
+        # =========================
+        # Convert invoice date
+        # =========================
+
+        formatted_date = None
+
+        date_match = re.search(
+            r"(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})",
+            invoice_date
+        )
+
+        if date_match:
+
+            day = int(date_match.group(1))
+            month = int(date_match.group(2))
+            year = int(date_match.group(3))
+
+            if year < 100:
+                year += 2000
+
+            formatted_date = (
+                f"{year:04d}-{month:02d}-{day:02d}"
+            )
+
+        # =========================
+        # Convert due date
+        # =========================
+
+        formatted_due_date = None
+
+        date_match = re.search(
+            r"(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})",
+            due_date
+        )
+
+        if date_match:
+
+            day = int(date_match.group(1))
+            month = int(date_match.group(2))
+            year = int(date_match.group(3))
+
+            if year < 100:
+                year += 2000
+
+            formatted_due_date = (
+                f"{year:04d}-{month:02d}-{day:02d}"
+            )
+
+        else:
+
+            date_match = re.search(
+                r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})",
+                due_date
+            )
+
+            if date_match:
+
+                day = int(date_match.group(1))
+                month_name = date_match.group(2)
+                year = int(date_match.group(3))
+
+                months = {
+                    "january": 1,
+                    "february": 2,
+                    "march": 3,
+                    "april": 4,
+                    "may": 5,
+                    "june": 6,
+                    "july": 7,
+                    "august": 8,
+                    "september": 9,
+                    "october": 10,
+                    "november": 11,
+                    "december": 12
+                }
+
+                month = months.get(
+                    month_name.lower()
+                )
+
+                if month:
+                    formatted_due_date = (
+                        f"{year:04d}-{month:02d}-{day:02d}"
+                    )
+
+        # =========================
+        # Convert total amount
+        # =========================
+
+        amount_match = re.search(
+            r"[\d,]+(?:\.\d{2})?",
+            total_amount
+        )
+
+        formatted_amount = None
+
+        if amount_match:
+            formatted_amount = (
+                amount_match.group(0).replace(",", "")
+            )
+
+        # =========================
+        # Validate converted values
+        # =========================
+
+        if not formatted_date or not formatted_due_date or not formatted_amount:
+            os.remove(file_path)
+            file_path = None
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Invoice upload rejected. "
+                    "The invoice contains invalid dates or amount."
+                )
+            }), 400
+
+        # =========================
+        # Validate actual dates
+        # =========================
+
+        from datetime import datetime
+        from decimal import Decimal, InvalidOperation
+
+        try:
+
+            datetime.strptime(
+                formatted_date,
+                "%Y-%m-%d"
+            )
+
+            datetime.strptime(
+                formatted_due_date,
+                "%Y-%m-%d"
+            )
+
+            amount_value = Decimal(formatted_amount)
+
+            if not amount_value.is_finite() or amount_value <= 0:
+                raise ValueError("Invalid invoice amount.")
+
+        except (ValueError, InvalidOperation):
+
+            os.remove(file_path)
+            file_path = None
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Invoice upload rejected. "
+                    "Invalid invoice date or amount."
+                )
+            }), 400
+
+        # =========================
+        # Check duplicate invoice details
+        # =========================
+
+        cursor.execute(
+            """
+            SELECT invoice_id
+            FROM invoices
+            WHERE LOWER(TRIM(supplier)) = LOWER(TRIM(%s))
+              AND LOWER(TRIM(invoice_number)) = LOWER(TRIM(%s))
+            LIMIT 1
+            """,
+            (
+                supplier,
+                invoice_number
+            )
+        )
+
+        duplicate_details = cursor.fetchone()
+
+        if duplicate_details:
+
+            os.remove(file_path)
+            file_path = None
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "This invoice already exists. "
+                    f"Existing invoice: {duplicate_details[0]}"
                 )
             }), 409
 
@@ -1177,37 +1425,20 @@ def upload_invoice():
         last_invoice = cursor.fetchone()
 
         if last_invoice:
+
             last_number = int(
                 last_invoice[0].split("-")[1]
             )
+
             next_number = last_number + 1
+
         else:
             next_number = 1
 
         invoice_id = f"INV-{next_number:04d}"
 
         # =========================
-        # Save uploaded PDF
-        # =========================
-
-        file.seek(0)
-
-        os.makedirs(
-            app.config["UPLOAD_FOLDER"],
-            exist_ok=True
-        )
-
-        stored_filename = f"{file_hash}.pdf"
-
-        file_path = os.path.join(
-            app.config["UPLOAD_FOLDER"],
-            stored_filename
-        )
-
-        file.save(file_path)
-
-        # =========================
-        # Save invoice as Pending
+        # Save extracted information
         # =========================
 
         cursor.execute(
@@ -1215,17 +1446,27 @@ def upload_invoice():
             INSERT INTO invoices (
                 invoice_id,
                 invoice_number,
+                invoice_date,
+                due_date,
+                supplier,
+                customer,
+                total_amount,
                 file_name,
                 file_hash,
                 processing_status,
                 payment_status,
                 uploaded_by
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 invoice_id,
-                None,
+                invoice_number,
+                formatted_date,
+                formatted_due_date,
+                supplier,
+                customer,
+                formatted_amount,
                 stored_filename,
                 file_hash,
                 "Pending",
@@ -1235,9 +1476,14 @@ def upload_invoice():
         )
 
         mysql.connection.commit()
-        cursor.close()
 
+        cursor.close()
+        cursor = None
+
+        # =========================
         # Log upload activity
+        # =========================
+
         log_activity(
             session["user_id"],
             "UPLOAD",
@@ -1247,7 +1493,10 @@ def upload_invoice():
 
         return jsonify({
             "success": True,
-            "message": "Invoice uploaded successfully. Processing pending.",
+            "message": (
+                "Invoice uploaded and information "
+                "extracted successfully. Review pending."
+            ),
             "invoice_id": invoice_id,
             "filename": stored_filename
         })
@@ -1259,17 +1508,21 @@ def upload_invoice():
         if cursor:
             cursor.close()
 
+        if file_path and os.path.exists(file_path):
+            os.remove(file_path)
+
         return jsonify({
             "success": False,
-            "message": "Unable to save invoice.",
+            "message": "Unable to upload and extract invoice.",
             "error": str(error)
         }), 500
 # -------------------------
 # Process pending invoice
 # -------------------------
+
 @app.route(
-     "/process-invoice/<invoice_id>",
-      methods=["POST"]
+    "/process-invoice/<invoice_id>",
+    methods=["POST"]
 )
 def process_invoice(invoice_id):
 
@@ -1289,48 +1542,180 @@ def process_invoice(invoice_id):
 
     cursor = mysql.connection.cursor()
 
-    # Find the invoice belonging to this staff member
-    cursor.execute(
-        """
-        SELECT
-            file_name,
-            processing_status
-        FROM invoices
-        WHERE invoice_id = %s
-          AND uploaded_by = %s
-        """,
-        (
-            invoice_id,
-            session["user_id"]
+    try:
+
+        # =========================
+        # Retrieve invoice
+        # =========================
+
+        cursor.execute(
+            """
+            SELECT
+                invoice_number,
+                invoice_date,
+                due_date,
+                supplier,
+                customer,
+                total_amount,
+                processing_status
+            FROM invoices
+            WHERE invoice_id = %s
+              AND uploaded_by = %s
+            """,
+            (
+                invoice_id,
+                session["user_id"]
+            )
         )
-    )
 
-    invoice = cursor.fetchone()
+        invoice = cursor.fetchone()
 
-    if not invoice:
+        if not invoice:
+            cursor.close()
+
+            return jsonify({
+                "success": False,
+                "message": "Invoice not found."
+            }), 404
+
+        (
+            invoice_number,
+            invoice_date,
+            due_date,
+            supplier,
+            customer,
+            total_amount,
+            processing_status
+        ) = invoice
+
+        # =========================
+        # Check processing status
+        # =========================
+
+        if processing_status != "Pending":
+            cursor.close()
+
+            return jsonify({
+                "success": False,
+                "message": "This invoice has already been processed."
+            }), 400
+
+        # =========================
+        # Validate extracted fields
+        # =========================
+
+        required_fields = [
+            invoice_number,
+            invoice_date,
+            due_date,
+            supplier,
+            customer,
+            total_amount
+        ]
+
+        if not all(required_fields):
+            cursor.close()
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Invoice cannot be processed. "
+                    "Some required information is missing."
+                )
+            }), 400
+
+        # =========================
+        # Check duplicate details
+        # =========================
+
+        cursor.execute(
+            """
+            SELECT invoice_id
+            FROM invoices
+            WHERE LOWER(TRIM(supplier)) = LOWER(TRIM(%s))
+              AND LOWER(TRIM(invoice_number)) = LOWER(TRIM(%s))
+              AND invoice_id <> %s
+            LIMIT 1
+            """,
+            (
+                supplier,
+                invoice_number,
+                invoice_id
+            )
+        )
+
+        duplicate_details = cursor.fetchone()
+
+        if duplicate_details:
+            cursor.close()
+
+            return jsonify({
+                "success": False,
+                "message": (
+                    "This invoice already exists in the system. "
+                    f"Existing invoice: {duplicate_details[0]}"
+                )
+            }), 409
+
+        # =========================
+        # Update processing status
+        # =========================
+
+        cursor.execute(
+            """
+            UPDATE invoices
+            SET
+                processing_status = 'Processed',
+                processed_at = CURRENT_TIMESTAMP
+            WHERE invoice_id = %s
+              AND uploaded_by = %s
+            """,
+            (
+                invoice_id,
+                session["user_id"]
+            )
+        )
+
+        mysql.connection.commit()
+
         cursor.close()
+        cursor = None
+
+        # =========================
+        # Log processing activity
+        # =========================
+
+        log_activity(
+            session["user_id"],
+            "PROCESS",
+            invoice_id,
+            f"Processed invoice {invoice_id}"
+        )
+
+        return jsonify({
+            "success": True,
+            "message": "Invoice processed successfully.",
+            "processing_status": "Processed",
+            "invoice_number": invoice_number,
+            "invoice_date": str(invoice_date),
+            "due_date": str(due_date),
+            "supplier": supplier,
+            "customer": customer,
+            "total_amount": str(total_amount)
+        })
+
+    except Exception as error:
+
+        mysql.connection.rollback()
+
+        if cursor:
+            cursor.close()
 
         return jsonify({
             "success": False,
-            "message": "Invoice not found."
-        }), 404
-
-    file_name = invoice[0]
-    processing_status = invoice[1]
-
-    # Only Pending invoices can be processed
-    if processing_status != "Pending":
-        cursor.close()
-
-        return jsonify({
-            "success": False,
-            "message": "This invoice has already been processed."
-        }), 400
-
-    file_path = os.path.join(
-        app.config["UPLOAD_FOLDER"],
-        file_name
-    )
+            "message": "Unable to process invoice.",
+            "error": str(error)
+        }), 500
 
 # -------------------------
 # Extract PDF text
